@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+  <h1 class="page-title">{{ page.title }}</h1>
+
+  {% if page.intro %}
+    <div class="lead richtext">{{ page.intro|richtext }}</div>
+  {% endif %}
+
+  {% if menus %}
+    {% for m in menus %}
+      <article class="card">
+        <h2 style="margin:0 0 6px;">
+          <a href="{% pageurl m %}">{{ m.title }}</a>
+        </h2>
+
+        <div class="meta">
+          {% if m.start_date %}Du {{ m.start_date|date:"j F Y" }}{% endif %}
+          {% if m.end_date %} au {{ m.end_date|date:"j F Y" }}{% endif %}
+        </div>
+
+        {% if m.summary %}
+          <p class="lead" style="margin-top:10px;">{{ m.summary }}</p>
+        {% endif %}
+
+        <a class="btn" href="{% pageurl m %}">Voir le menu</a>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>Aucun menu publié pour le moment.</p>
+  {% endif %}
+{% endblock %}

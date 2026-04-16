@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+  <h1 class="page-title">{{ page.title }}</h1>
+
+  <div class="meta">
+    {{ page.date|date:"l j F Y" }}
+    {% if page.time %} — {{ page.time|time:"H:i" }}{% endif %}
+    {% if page.location %} — {{ page.location }}{% endif %}
+  </div>
+
+  {% if page.body %}
+    <div class="richtext" style="margin-top:14px;">{{ page.body|richtext }}</div>
+  {% else %}
+    <p style="margin-top:14px;">Détails à venir.</p>
+  {% endif %}
+{% endblock %}

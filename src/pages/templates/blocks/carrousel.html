@@ -1,0 +1,16 @@
+{% load wagtailimages_tags %}
+
+<div class="carousel"
+     data-interval="{{ value.interval_ms|default:2000 }}">
+  {% for img in value.images %}
+    {% image img fill-1600x1000 as slide %}
+    <img
+      class="carousel__slide{% if forloop.first %} is-active{% endif %}"
+      src="{{ slide.url }}"
+      width="{{ slide.width }}"
+      height="{{ slide.height }}"
+      alt="{{ img.title|default:'' }}"
+      loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+    >
+  {% endfor %}
+</div>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+  <h1 class="page-title">{{ page.title }}</h1>
+
+  {% if page.intro %}
+    <div class="lead richtext">{{ page.intro|richtext }}</div>
+  {% endif %}
+
+  {% if posts %}
+    {% for p in posts %}
+      <article class="card">
+        <h2 style="margin:0 0 6px;">
+          <a href="{% pageurl p %}">{{ p.title }}</a>
+        </h2>
+        <div class="meta">{{ p.date|date:"j F Y" }}</div>
+        {% if p.intro %}
+          <p class="lead" style="margin-top:10px;">{{ p.intro }}</p>
+        {% endif %}
+        <a class="btn" href="{% pageurl p %}">Lire</a>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>Aucun article publié.</p>
+  {% endif %}
+{% endblock %}

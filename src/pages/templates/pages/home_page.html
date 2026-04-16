@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static wagtailcore_tags wagtailimages_tags%}
+
+{% block content %}
+
+{% if page.carousel and page.carousel.items.count %}
+  <div class="carousel" data-interval="{{ page.carousel.interval_ms }}">
+    {% for item in page.carousel.items.all %}
+      {% image item.image fill-1600x900 as slide %}
+      <img
+        class="carousel__slide{% if forloop.first %} is-active{% endif %}"
+        src="{{ slide.url }}"
+        width="{{ slide.width }}"
+        height="{{ slide.height }}"
+        alt="{{ item.image.title|default:'' }}"
+        loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+      >
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="home-hero">
+    <img class="home-img" src="{% static 'img/home.png' %}" alt="MIAM">
+  </div>
+{% endif %}
+<div class="card">
+{% if page.intro %}
+  <div class="lead richtext">{{ page.intro|richtext }}</div>
+{% else %}
+  <h1>Cuisine solidaire, conviviale, ouverte à toutes et tous.</h1>
+{% endif %}
+
+<p>Parce que nous pensons que la cuisine est le meilleur moyen de créer du lien,</p>
+<p>nous animons une cantine participative, anti-gaspillage et solidaire dans le centre de Perpignan.</p>
+<h1>Mais ce n’est pas tout !</h1>
+<p>Le Miam c’est aussi un café associatif, un lieu d’accueil inconditionnel, de convivialité et d’échanges culturels.</p>
+<p>Chaque mois, une programmation d’ateliers et d’événements est co-construite avec nos adhérent·e·s et les habitant·e·s du quartier.</p>
+</div>
+<div class="card" style="margin-top:16px;">
+  <h2 style="margin-top:0;">Accès rapide</h2>
+  <ul style="margin:0; padding-left:18px;">
+    {% for p in page.get_children.live.in_menu %}
+    <li><a href="{% pageurl p %}">{{ p.title }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% endblock %}

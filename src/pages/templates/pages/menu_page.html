@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+  <h1 class="page-title">{{ page.title }}</h1>
+
+  {% if page.start_date %}
+    <p class="meta">
+      Du {{ page.start_date|date:"j F Y" }}
+      {% if page.end_date %} au {{ page.end_date|date:"j F Y" }}{% endif %}
+    </p>
+  {% endif %}
+
+  {% if page.summary %}
+    <p class="lead">{{ page.summary }}</p>
+  {% endif %}
+
+  <div class="card">
+    {% if page.pdf %}
+      <p style="margin:0 0 12px;">
+        <strong>Menu à télécharger</strong>
+      </p>
+      <a class="btn" href="{{ page.pdf.url }}" target="_blank" rel="noopener">
+        Télécharger le menu (PDF)
+      </a>
+    {% elif page.body %}
+      <div class="richtext">
+        {{ page.body|richtext }}
+      </div>
+    {% else %}
+      <p class="meta">
+        Le menu n’a pas encore été renseigné.
+      </p>
+    {% endif %}
+  </div>
+{% endblock %}

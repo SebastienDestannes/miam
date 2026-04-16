@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="page-title">{{ page.title }}</h1>
+
+<div class="card">
+  <p class="lead">
+    Votre don aide le MIAM à cuisiner chaque jour, accueillir toutes et tous,
+    et faire vivre le lieu. Merci ❤️
+  </p>
+
+  <div class="donation-embed">
+    <iframe
+      id="haWidget"
+      src="{{ page.helloasso_url }}"
+      allowtransparency="true"
+      scrolling="auto"
+      style="width:100%; height:750px; border:none;"
+      title="Faire un don via HelloAsso"
+      loading="lazy"
+      allow="payment *"
+    ></iframe>
+  </div>
+
+  <p class="meta" style="margin-top:12px;">
+    Le paiement est sécurisé et géré par HelloAsso.
+  </p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.height) return;
+    const iframe = document.getElementById('haWidget');
+    if (iframe) {
+      iframe.style.height = e.data.height + 'px';
+    }
+  });
+</script>
+{% endblock %}

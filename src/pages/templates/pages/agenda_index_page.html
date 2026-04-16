@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+  <h1 class="page-title">{{ page.title }}</h1>
+
+  {% if page.intro %}
+    <div class="lead richtext">{{ page.intro|richtext }}</div>
+  {% endif %}
+
+  <h2>À venir</h2>
+  {% if upcoming_events %}
+    {% for e in upcoming_events %}
+      <article class="card">
+        <h3 style="margin:0 0 6px;">
+          <a href="{% pageurl e %}">{{ e.title }}</a>
+        </h3>
+        <div class="meta">
+          {{ e.date|date:"l j F Y" }}
+          {% if e.time %} — {{ e.time|time:"H:i" }}{% endif %}
+          {% if e.location %} — {{ e.location }}{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>Aucun événement à venir.</p>
+  {% endif %}
+
+  <h2 style="margin-top:28px;">Passés</h2>
+  {% if past_events %}
+    {% for e in past_events %}
+      <article class="card">
+        <h3 style="margin:0 0 6px;">
+          <a href="{% pageurl e %}">{{ e.title }}</a>
+        </h3>
+        <div class="meta">
+          {{ e.date|date:"l j F Y" }}
+          {% if e.time %} — {{ e.time|time:"H:i" }}{% endif %}
+          {% if e.location %} — {{ e.location }}{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>Aucun événement passé.</p>
+  {% endif %}
+{% endblock %}

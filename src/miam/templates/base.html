@@ -1,0 +1,188 @@
+{% load static wagtailcore_tags wagtailuserbar %}
+
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>
+    {% block title %}
+    {% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }}{% endif %}
+    {% endblock %}
+    {% block title_suffix %}
+    {% wagtail_site as current_site %}
+    {% if current_site and current_site.site_name %} - {{ current_site.site_name }}{% else %} - MIAM{% endif %}
+    {% endblock %}
+  </title>
+
+  {% if page.search_description %}
+  <meta name="description" content="{{ page.search_description }}" />
+  {% endif %}
+
+  {% if request.in_preview_panel %}
+  <base target="_blank">
+  {% endif %}
+
+  <meta property="og:site_name" content="MIAM">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }}{% endif %}">
+  {% if page.search_description %}
+  <meta property="og:description" content="{{ page.search_description }}">
+  {% endif %}
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+
+
+  <link rel="stylesheet" href="{% static 'css/miam.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+  {% wagtailuserbar %}
+
+  {% wagtail_site as current_site %}
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left"></div>
+
+      <a class="brand" href="{% pageurl current_site.root_page %}">
+        <img class="brand-logo" src="{% static 'img/logo-miam.png' %}" alt="MIAM">
+      </a>
+
+      <!-- Bouton hamburger (mobile uniquement) -->
+      <button class="nav-hamburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav" id="main-nav" aria-label="Navigation principale">
+        {% for p in current_site.root_page.get_children.live.in_menu %}
+        {% with children=p.get_children.live.in_menu %}
+        {% if children %}
+        <div class="nav-item nav-dropdown">
+          <button type="button" class="nav-link nav-toggle {% if page.url == p.specific.url %}is-active{% endif %}"
+            aria-expanded="false" aria-controls="submenu-{{ p.id }}">
+            {{ p.title }}
+            <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <ul id="submenu-{{ p.id }}" class="nav-submenu" role="menu" aria-label="Sous-menu {{ p.title }}">
+            {# Optionnel: garder un lien vers la page parent en premier #}
+            <li role="none">
+              <a role="menuitem" class="nav-submenu-link" href="{% pageurl p %}">
+                Voir {{ p.title }}
+              </a>
+            </li>
+
+            {% for c in children %}
+            <li role="none">
+              <a role="menuitem" class="nav-submenu-link" href="{% pageurl c %}">
+                {{ c.title }}
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% else %}
+        <a class="nav-link {% if page.url == p.specific.url %}is-active{% endif %}" href="{% pageurl p %}">
+          {{ p.title }}
+        </a>
+        {% endif %}
+        {% endwith %}
+        {% endfor %}
+
+        <!-- Réseaux sociaux -->
+        <div class="nav-social">
+          <a href="https://www.facebook.com/miamcollectif/" target="_blank" rel="noopener" aria-label="Facebook"
+            class="social-link">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+            </svg>
+          </a>
+          <a href="https://www.instagram.com/miam.collectif/" target="_blank" rel="noopener" aria-label="Instagram"
+            class="social-link">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+            </svg>
+          </a>
+        </div>
+
+        <a class="btn" href="/don/">FAIRE UN DON</a>
+
+        <!-- script pour le menu nav sur mobile -->
+        <script>
+          const hamburger = document.querySelector('.nav-hamburger');
+          const nav = document.getElementById('main-nav');
+
+          hamburger.addEventListener('click', () => {
+            const isOpen = nav.classList.toggle('is-open');
+            hamburger.setAttribute('aria-expanded', isOpen);
+            hamburger.setAttribute('aria-label', isOpen ? 'Fermer le menu' : 'Ouvrir le menu');
+          });
+
+          // Ferme le menu si on clique en dehors
+          document.addEventListener('click', (e) => {
+            if (!nav.contains(e.target) && !hamburger.contains(e.target)) {
+              nav.classList.remove('is-open');
+              hamburger.setAttribute('aria-expanded', 'false');
+            }
+          });
+        </script>
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    {% if practical_info %}
+    <div class="footer-col">
+      <strong>{{ practical_info.title }}</strong>
+      <div class="footer-practical-info">
+        <div>
+          {% if practical_info.address %}<div>{{ practical_info.address|linebreaksbr }}</div>{% endif %}
+          {% if practical_info.phone %}<div>Tél : {{ practical_info.phone }}</div>{% endif %}
+          {% if practical_info.email %}<div>Email : <a href="mailto:{{ practical_info.email }}">{{ practical_info.email }}</a></div>{% endif %}
+        </div>
+        {% if practical_info.hours_1 %}
+        <div>{{ practical_info.hours_1|linebreaksbr }}</div>
+        {% endif %}
+        {% if practical_info.hours_2 %}
+        <div>{{ practical_info.hours_2|linebreaksbr }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if partners %}
+    <div class="footer-col">
+      <strong>Partenaires</strong>
+      <div class="partners">
+        {% for p in partners %}
+        {% if p.url %}<a class="partner" href="{{ p.url }}" target="_blank" rel="noopener">{% else %}<span
+            class="partner">{% endif %}
+            {% if p.logo %}
+            <img class="partner-logo" src="{{ p.logo.file.url }}" alt="{{ p.name }}">
+            {% else %}
+            <span class="partner-name">{{ p.name }}</span>
+            {% endif %}
+            {% if p.url %}</a>{% else %}</span>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </footer>
+
+  <script src="{% static 'js/miam.js' %}"></script>
+  <script src="{% static 'js/carousel.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>
